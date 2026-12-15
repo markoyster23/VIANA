@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F2F4F8" />
+  <title>E-Bus Pass — Saveetha Engineering College</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #F2F4F8;
+      --surface-card: #FFFFFF;
+      --brand-header: #3949E8;
+      --avatar-bg: #DCE6FA;
+      --avatar-fg: #1D4ED8;
+      --text-primary: #111827;
+      --text-secondary: #6B7280;
+      --pill-blue-bg: #E0E7FF;
+      --pill-blue-fg: #2563EB;
+      --pill-green-bg: #DCFCE7;
+      --pill-green-fg: #15803D;
+      --action-green: #10B981;
+      --action-purple: #8B5CF6;
+      --verify-bg: #ECFDF5;
+      --verify-border: #A7F3D0;
+      --verify-fg: #15803D;
+      --detail-box-bg: #F8FAFC;
+      --btn-primary: #2563EB;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Desktop centered mobile frame without fake OS chrome */
+    .app-shell {
+      width: 100%;
+      max-width: 412px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    @media (min-width: 480px) {
+      body {
+        background-color: #E5E7EB;
+        display: flex;
+        justify-content: center;
+      }
+      .app-shell {
+        box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+      }
+    }
+
+    /* 3.1 Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 12px;
+    }
+
+    .brand-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1F2937;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-title svg {
+      width: 20px;
+      height: 20px;
+      color: #2563EB;
+      flex-shrink: 0;
+    }
+
+    .logout-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: #374151;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .logout-btn:active {
+      background-color: #F9FAFB;
+      transform: scale(0.97);
+    }
+
+    .logout-btn svg {
+      width: 15px;
+      height: 15px;
+      color: #4B5563;
+    }
+
+    /* 3.2 Main Digital Ticket Card */
+    .ticket-card {
+      margin: 0 16px;
+      background: var(--surface-card);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      position: relative;
+    }
+
+    .ticket-header {
+      height: 46px;
+      background: linear-gradient(90deg, #2563EB 0%, #3949E8 52%, #4338CA 100%);
+      border-radius: 16px 16px 0 0;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ticket-header-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .ticket-header-left svg {
+      width: 16px;
+      height: 16px;
+      color: #FFFFFF;
+    }
+
+    .ticket-header-right {
+      color: #E0E7FF;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Profile Block */
+    .profile-block {
+      padding: 22px 16px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .avatar-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background-color: var(--avatar-bg);
+      border: 3px solid #EEF3FC;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--avatar-fg);
+      user-select: none;
+    }
+
+    .student-name {
+      margin: 12px 0 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .student-reg {
+      margin: 4px 0 0;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .student-dept {
+      margin: 2px 0 0;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Route & Pass Status Block */
+    .route-block {
+      margin-top: 16px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .route-line-1 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .route-line-1 svg {
+      width: 16px;
+      height: 16px;
+      color: #2563EB;
+      flex-shrink: 0;
+    }
+
+    .route-name {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .route-dot {
+      color: #9CA3AF;
+      font-weight: 500;
+    }
+
+    .route-code {
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .route-line-2 {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 400;
+      color: #4B5563;
+      line-height: 1.35;
+    }
+
+    .route-line-2 svg {
+      width: 15px;
+      height: 15px;
+      color: #10B981;
+      flex-shrink: 0;
+    }
+
+    .status-pills {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .pill-blue {
+      background-color: var(--pill-blue-bg);
+      color: var(--pill-blue-fg);
+    }
+
+    .pill-green {
+      background-color: var(--pill-green-bg);
+      color: var(--pill-green-fg);
+    }
+
+    /* Ticket Perforation Divider */
+    .perforation-divider {
+      position: relative;
+      margin: 18px 0;
+      height: 18px;
+      display: flex;
+      align-items: center;
+    }
+
+    .perforation-line {
+      width: 100%;
+      height: 2px;
+      background-image: repeating-linear-gradient(
+        to right,
+        #E2E8F0 0,
+        #E2E8F0 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    .notch {
+      position: absolute;
+      top: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: var(--bg-canvas);
+      z-index: 2;
+    }
+
+    .notch-left {
+      left: -9px;
+    }
+
+    .notch-right {
+      right: -9px;
+    }
+
+    /* QR Code & Manual Refresh Section */
+    .qr-section {
+      padding: 0 16px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .qr-box {
+      width: 184px;
+      height: 184px;
+      padding: 8px;
+      background: #FFFFFF;
+      border: 1px solid #F3F4F6;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-box svg {
+      width: 168px;
+      height: 168px;
+      display: block;
+    }
+
+    .manual-label {
+      margin-top: 14px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9CA3AF;
+    }
+
+    .manual-code {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.14em;
+      font-variant-numeric: tabular-nums;
+      white-space: pre;
+      line-height: 1.25;
+    }
+
+    .countdown-row {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-row svg {
+      width: 13px;
+      height: 13px;
+      color: #6B7280;
+    }
+
+    /* 3.3 Bottom Action Cards */
+    .actions-grid {
+      margin: 14px 16px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .action-card {
+      background: var(--surface-card);
+      border-radius: 14px;
+      padding: 16px 12px;
+      border: none;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .action-card:active {
+      transform: scale(0.98);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    .action-icon-tile {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    .action-icon-green {
+      background-color: var(--action-green);
+    }
+
+    .action-icon-purple {
+      background-color: var(--action-purple);
+    }
+
+    .action-icon-tile svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .action-title {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .action-subtitle {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    /* 3.4 Footer */
+    .support-footer {
+      margin-top: auto;
+      padding: 18px 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .support-footer svg {
+      width: 14px;
+      height: 14px;
+      color: #9CA3AF;
+    }
+
+    .support-footer a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    /* Native Modal Dialogs (Modern Web Guidance) */
+    dialog {
+      border: none;
+      padding: 0;
+      margin: auto;
+      width: calc(100% - 28px);
+      max-width: 366px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .modal-header {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid #F1F5F9;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .modal-header-icon {
+      width: 18px;
+      height: 18px;
+      color: #16A34A;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .modal-header-icon-purple {
+      color: #7C3AED;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .modal-subtitle {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .modal-close-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      color: #6B7280;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      margin: -2px -4px 0 0;
+    }
+
+    .modal-close-btn:hover {
+      background-color: #F3F4F6;
+      color: #111827;
+    }
+
+    .modal-close-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .modal-body {
+      padding: 14px 18px 16px;
+    }
+
+    /* State 1: ScannerModal */
+    .viewfinder-container {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: #111827;
+      cursor: pointer;
+    }
+
+    .scanner-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .reticle-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .reticle-box {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+    }
+
+    .corner {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-color: #FFFFFF;
+      border-style: solid;
+      border-width: 0;
+    }
+
+    .corner-tl {
+      top: 0;
+      left: 0;
+      border-top-width: 4px;
+      border-left-width: 4px;
+    }
+
+    .corner-tr {
+      top: 0;
+      right: 0;
+      border-top-width: 4px;
+      border-right-width: 4px;
+    }
+
+    .corner-bl {
+      bottom: 0;
+      left: 0;
+      border-bottom-width: 4px;
+      border-left-width: 4px;
+    }
+
+    .corner-br {
+      bottom: 0;
+      right: 0;
+      border-bottom-width: 4px;
+      border-right-width: 4px;
+    }
+
+    .camera-fallback-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 24, 39, 0.78);
+      color: #E5E7EB;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .scanner-footer-status {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .scanner-footer-status svg {
+      width: 15px;
+      height: 15px;
+      color: #6B7280;
+      flex-shrink: 0;
+    }
+
+    /* State 2: AllowedModal */
+    .verify-banner {
+      padding: 22px 16px;
+      background-color: var(--verify-bg);
+      border: 1px solid var(--verify-border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .verify-icon {
+      width: 38px;
+      height: 38px;
+      color: var(--verify-fg);
+    }
+
+    .verify-heading {
+      margin: 10px 0 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--verify-fg);
+      line-height: 1.25;
+    }
+
+    .verify-subtext {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #166534;
+      line-height: 1.35;
+    }
+
+    .details-summary-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      background-color: var(--detail-box-bg);
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .detail-label {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .detail-value {
+      color: var(--text-primary);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .btn-primary-full {
+      margin-top: 16px;
+      width: 100%;
+      height: 44px;
+      background-color: var(--btn-primary);
+      border: none;
+      border-radius: 10px;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary-full:active {
+      background-color: #1D4ED8;
+      transform: scale(0.99);
+    }
+
+    .btn-primary-full svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Secondary Modals (Track Bus & Logout) */
+    .track-status-card {
+      padding: 16px;
+      background: #F5F3FF;
+      border: 1px solid #DDD6FE;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .track-pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+      flex-shrink: 0;
+    }
+
+    .track-status-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .track-status-sub {
+      font-size: 12px;
+      color: #6B7280;
+      margin-top: 2px;
+    }
+
+    .modal-actions-row {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      color: #374151;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      height: 42px;
+      border-radius: 10px;
+      border: none;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Signed-out overlay state */
+    .signed-out-card {
+      margin: 40px 16px;
+      padding: 28px 20px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell" id="appShell">
+    <!-- 3.1 Top Bar -->
+    <header class="top-bar">
+      <div class="brand-title">
+        <!-- Bus outline icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 6v6" />
+          <path d="M15 6v6" />
+          <path d="M2 12h19.6" />
+          <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
+          <circle cx="7" cy="18" r="2" />
+          <path d="M9 18h5" />
+          <circle cx="16" cy="18" r="2" />
+        </svg>
+        <span>E-Bus Pass</span>
+      </div>
+
+      <button type="button" class="logout-btn" id="logoutBtn" aria-label="Logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        <span>Logout</span>
+      </button>
+    </header>
+
+    <!-- Main Pass View -->
+    <div id="passViewContent">
+      <!-- 3.2 Main Digital Ticket Card -->
+      <section class="ticket-card" aria-label="Digital Bus Pass">
+        <div class="ticket-header">
+          <div class="ticket-header-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 6v6" />
+              <path d="M15 6v6" />
+              <path d="M2 12h19.6" />
+              <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
+              <circle cx="7" cy="18" r="2" />
+              <path d="M9 18h5" />
+              <circle cx="16" cy="18" r="2" />
+            </svg>
+            <span>BUS PASS</span>
+          </div>
+          <span class="ticket-header-right">SEC</span>
+        </div>
+
+        <div class="profile-block">
+          <div class="avatar-circle" aria-hidden="true">M</div>
+          <h1 class="student-name">Mark Oyster J</h1>
+          <p class="student-reg">Register No: 212223060155</p>
+          <p class="student-dept">Electronics &amp; Communication Engineering</p>
+        </div>
+
+        <div class="route-block">
+          <div class="route-line-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 6v6" />
+              <path d="M15 6v6" />
+              <path d="M2 12h19.6" />
+              <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
+              <circle cx="7" cy="18" r="2" />
+              <path d="M9 18h5" />
+              <circle cx="16" cy="18" r="2" />
+            </svg>
+            <span class="route-name">Choolaimedu 13C</span>
+            <span class="route-dot">&middot;</span>
+            <span class="route-code">13C</span>
+          </div>
+
+          <div class="route-line-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span>Batta Show Room &rarr; Thandalam Campus</span>
+          </div>
+
+          <div class="status-pills">
+            <span class="pill pill-blue">Annual Pass</span>
+            <span class="pill pill-green">Paid</span>
+          </div>
+        </div>
+
+        <div class="perforation-divider" aria-hidden="true">
+          <span class="notch notch-left"></span>
+          <div class="perforation-line"></div>
+          <span class="notch notch-right"></span>
+        </div>
+
+        <div class="qr-section">
+          <div class="qr-box" id="qrContainer" aria-label="Dynamic Bus Pass QR Code"></div>
+          <div class="manual-label">MANUAL CODE</div>
+          <div class="manual-code" id="manualCodeDisplay" aria-live="polite">6 2 1   6 2 4</div>
+          <div class="countdown-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+            <span id="countdownText">Refreshes in 59s</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3.3 Bottom Action Cards -->
+      <section class="actions-grid" aria-label="Bus Actions">
+        <button type="button" class="action-card" id="openScannerBtn">
+          <div class="action-icon-tile action-icon-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+              <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <line x1="7" y1="12" x2="17" y2="12" />
+            </svg>
+          </div>
+          <div class="action-title">Bus Attendance</div>
+          <div class="action-subtitle">Scan the bus QR</div>
+        </button>
+
+        <button type="button" class="action-card" id="trackBusBtn">
+          <div class="action-icon-tile action-icon-purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="3 11 22 2 13 21 11 13 3 11" />
+            </svg>
+          </div>
+          <div class="action-title">Track My Bus</div>
+          <div class="action-subtitle">Live location</div>
+        </button>
+      </section>
+    </div>
+
+    <!-- Signed Out Placeholder (only shown after confirming Logout) -->
+    <section class="signed-out-card hidden" id="signedOutView">
+      <div class="avatar-circle" style="margin: 0 auto;" aria-hidden="true">M</div>
+      <h2 class="student-name" style="margin-top: 14px;">Signed Out</h2>
+      <p class="student-reg" style="margin-top: 6px;">You have logged out of your E-Bus Pass session.</p>
+      <button type="button" class="btn-primary-full" id="signBackInBtn" style="margin-top: 18px;">
+        Sign Back In
+      </button>
+    </section>
+
+    <!-- 3.4 Footer -->
+    <footer class="support-footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </svg>
+      <a href="tel:7358730661">7358730661</a>
+    </footer>
+  </main>
+
+  <!-- 4. Bus Attendance QR Scanner & Verification Modal -->
+  <dialog id="attendanceDialog" closedby="any" aria-labelledby="attendanceDialogTitle">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <svg class="modal-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 6v6" />
+          <path d="M15 6v6" />
+          <path d="M2 12h19.6" />
+          <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
+          <circle cx="7" cy="18" r="2" />
+          <path d="M9 18h5" />
+          <circle cx="16" cy="18" r="2" />
+        </svg>
+        <div>
+          <h1 class="modal-title" id="attendanceDialogTitle">Bus Attendance</h1>
+          <p class="modal-subtitle">Point the camera at the QR sticker on the bus to mark your attendance.</p>
+        </div>
+      </div>
+      <button type="button" class="modal-close-btn" id="closeAttendanceBtn" aria-label="Close Bus Attendance modal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- State 1: Camera Scanning View -->
+    <div class="modal-body" id="scannerBody">
+      <div class="viewfinder-container" id="viewfinderTapArea" title="Tap to simulate QR scan if camera is unavailable">
+        <video class="scanner-video" id="scannerVideo" playsinline muted autoplay></video>
+        <canvas id="scannerCanvas" hidden></canvas>
+        <div class="reticle-overlay">
+          <div class="reticle-box">
+            <span class="corner corner-tl"></span>
+            <span class="corner corner-tr"></span>
+            <span class="corner corner-bl"></span>
+            <span class="corner corner-br"></span>
+          </div>
+        </div>
+        <button type="button" class="camera-fallback-hint hidden" id="simulateScanHint">
+          Tap to simulate bus QR scan
+        </button>
+      </div>
+      <div class="scanner-footer-status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+          <circle cx="12" cy="13" r="3" />
+        </svg>
+        <span id="scannerStatusText">Scanning for the bus QR...</span>
+      </div>
+    </div>
+
+    <!-- State 2: Allowed to Travel View -->
+    <div class="modal-body hidden" id="allowedBody">
+      <div class="verify-banner">
+        <svg class="verify-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+        <h2 class="verify-heading">Allowed to Travel</h2>
+        <p class="verify-subtext">Pass verified for this bus. You are allowed to travel.</p>
+      </div>
+
+      <div class="details-summary-box">
+        <div class="detail-row">
+          <span class="detail-label">Bus</span>
+          <span class="detail-value" id="verifiedBusNo">TN87E5027</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Bus Route</span>
+          <span class="detail-value" id="verifiedBusRoute">13C - Choolaimedu</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Your Pass Route</span>
+          <span class="detail-value" id="verifiedPassRoute">13C - Choolaimedu</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary-full" id="scanAgainBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+          <path d="M21 3v5h-5" />
+        </svg>
+        <span>Scan Again</span>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Track My Bus Modal -->
+  <dialog id="trackDialog" closedby="any" aria-labelledby="trackDialogTitle">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <svg class="modal-header-icon modal-header-icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="3 11 22 2 13 21 11 13 3 11" />
+        </svg>
+        <div>
+          <h1 class="modal-title" id="trackDialogTitle">Track My Bus</h1>
+          <p class="modal-subtitle">Live telemetry for Route 13C &middot; Choolaimedu</p>
+        </div>
+      </div>
+      <button type="button" class="modal-close-btn" id="closeTrackBtn" aria-label="Close Track My Bus modal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="track-status-card">
+        <span class="track-pulse" aria-hidden="true"></span>
+        <div>
+          <div class="track-status-title">Bus TN87E5027 &mdash; On Route</div>
+          <div class="track-status-sub">Approaching Batta Show Room &bull; ETA 4 mins</div>
+        </div>
+      </div>
+      <div class="details-summary-box">
+        <div class="detail-row">
+          <span class="detail-label">Route</span>
+          <span class="detail-value">13C - Choolaimedu</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Boarding Point</span>
+          <span class="detail-value">Batta Show Room</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Destination</span>
+          <span class="detail-value">Thandalam Campus</span>
+        </div>
+      </div>
+      <button type="button" class="btn-primary-full" id="closeTrackConfirmBtn">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Logout Confirmation Modal -->
+  <dialog id="logoutDialog" closedby="any" aria-labelledby="logoutDialogTitle">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div>
+          <h1 class="modal-title" id="logoutDialogTitle">Logout</h1>
+          <p class="modal-subtitle">Are you sure you want to log out of your E-Bus Pass?</p>
+        </div>
+      </div>
+      <button type="button" class="modal-close-btn" id="closeLogoutBtn" aria-label="Close Logout modal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-actions-row">
+        <button type="button" class="btn-secondary" id="cancelLogoutBtn" autofocus>Cancel</button>
+        <button type="button" class="btn-danger" id="confirmLogoutBtn">Logout</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. Continuous 59-Second Clock-Synced Refresh Loop
+      // =========================================================
+      const CYCLE_SECONDS = 59;
+      let lastWindowIndex = -1;
+
+      const qrContainer = document.getElementById('qrContainer');
+      const manualCodeDisplay = document.getElementById('manualCodeDisplay');
+      const countdownText = document.getElementById('countdownText');
+
+      function getTickState(nowMs) {
+        const nowSec = Math.floor(nowMs / 1000);
+        const remainingSeconds = CYCLE_SECONDS - (nowSec % CYCLE_SECONDS); // 59 -> 1
+        const windowIndex = Math.floor(nowSec / CYCLE_SECONDS);
+
+        const rawCode = ((windowIndex * 7919 + 104729) % 900000) + 100000;
+        const codeStr = String(rawCode);
+        const formattedCode = `${codeStr[0]} ${codeStr[1]} ${codeStr[2]}   ${codeStr[3]} ${codeStr[4]} ${codeStr[5]}`;
+        const qrPayload = JSON.stringify({
+          regNo: '212223060155',
+          route: '13C',
+          code: codeStr,
+          window: windowIndex,
+        });
+
+        return { remainingSeconds, windowIndex, formattedCode, qrPayload };
+      }
+
+      function renderQrSvg(payload) {
+        if (typeof window.qrcode === 'function') {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(payload);
+          qr.make();
+          qrContainer.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+          const svg = qrContainer.querySelector('svg');
+          if (svg) {
+            svg.setAttribute('width', '168');
+            svg.setAttribute('height', '168');
+            svg.style.display = 'block';
+          }
+          return;
+        }
+        // Deterministic fallback pattern if CDN is unreachable
+        qrContainer.innerHTML = '<div style="font-size:12px;color:#6B7280;padding:12px;">QR Ready</div>';
+      }
+
+      function updateClockSync() {
+        const { remainingSeconds, windowIndex, formattedCode, qrPayload } = getTickState(Date.now());
+        countdownText.textContent = `Refreshes in ${remainingSeconds}s`;
+
+        if (windowIndex !== lastWindowIndex) {
+          lastWindowIndex = windowIndex;
+          manualCodeDisplay.textContent = formattedCode;
+          renderQrSvg(qrPayload);
+        }
+      }
+
+      updateClockSync();
+      setInterval(updateClockSync, 250);
+
+      // =========================================================
+      // 2. Dialog Light-Dismiss Fallback (Modern Web Guidance)
+      // =========================================================
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+          let pressedOutside = false;
+          dialog.addEventListener('pointerdown', (e) => {
+            pressedOutside = outside(e, dialog);
+          });
+          dialog.addEventListener('pointerup', (e) => {
+            if (pressedOutside && outside(e, dialog)) {
+              dialog.close();
+            }
+          });
+        }
+      }
+
+      // =========================================================
+      // 3. Bus Attendance QR Scanner & Allowed to Travel Flow
+      // =========================================================
+      const attendanceDialog = document.getElementById('attendanceDialog');
+      const openScannerBtn = document.getElementById('openScannerBtn');
+      const closeAttendanceBtn = document.getElementById('closeAttendanceBtn');
+      const scannerBody = document.getElementById('scannerBody');
+      const allowedBody = document.getElementById('allowedBody');
+      const scannerVideo = document.getElementById('scannerVideo');
+      const scannerCanvas = document.getElementById('scannerCanvas');
+      const scannerStatusText = document.getElementById('scannerStatusText');
+      const simulateScanHint = document.getElementById('simulateScanHint');
+      const viewfinderTapArea = document.getElementById('viewfinderTapArea');
+      const scanAgainBtn = document.getElementById('scanAgainBtn');
+
+      const verifiedBusNo = document.getElementById('verifiedBusNo');
+      const verifiedBusRoute = document.getElementById('verifiedBusRoute');
+      const verifiedPassRoute = document.getElementById('verifiedPassRoute');
+
+      let activeStream = null;
+      let scanRafId = null;
+      let isScanning = false;
+
+      function stopCamera() {
+        isScanning = false;
+        if (scanRafId !== null) {
+          cancelAnimationFrame(scanRafId);
+          scanRafId = null;
+        }
+        if (activeStream) {
+          activeStream.getTracks().forEach((track) => track.stop());
+          activeStream = null;
+        }
+        scannerVideo.srcObject = null;
+      }
+
+      function parseBusQrData(rawText) {
+        let busNo = 'TN87E5027';
+        if (rawText) {
+          try {
+            const parsed = JSON.parse(rawText);
+            if (parsed && parsed.bus) busNo = String(parsed.bus);
+            else if (parsed && parsed.busNo) busNo = String(parsed.busNo);
+          } catch (_) {
+            const match = String(rawText).match(/\bTN\d{2}[A-Z]{1,2}\d{4}\b/i);
+            if (match) busNo = match[0].toUpperCase();
+          }
+        }
+        return {
+          busNo,
+          busRoute: '13C - Choolaimedu',
+          passRoute: '13C - Choolaimedu',
+        };
+      }
+
+      function showAllowedState(rawQrText) {
+        stopCamera();
+        const info = parseBusQrData(rawQrText);
+        verifiedBusNo.textContent = info.busNo;
+        verifiedBusRoute.textContent = info.busRoute;
+        verifiedPassRoute.textContent = info.passRoute;
+
+        scannerBody.classList.add('hidden');
+        allowedBody.classList.remove('hidden');
+      }
+
+      async function startScanner() {
+        allowedBody.classList.add('hidden');
+        scannerBody.classList.remove('hidden');
+        simulateScanHint.classList.add('hidden');
+        scannerStatusText.textContent = 'Scanning for the bus QR...';
+        stopCamera();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          simulateScanHint.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' },
+            audio: false,
+          });
+          scannerVideo.srcObject = activeStream;
+          await scannerVideo.play();
+          isScanning = true;
+          scanLoop();
+        } catch (_err) {
+          // Camera permission denied or no camera available on device
+          simulateScanHint.classList.remove('hidden');
+        }
+      }
+
+      const barcodeDetector =
+        'BarcodeDetector' in window
+          ? new window.BarcodeDetector({ formats: ['qr_code'] })
+          : null;
+
+      async function scanLoop() {
+        if (!isScanning) return;
+
+        if (scannerVideo.readyState === scannerVideo.HAVE_ENOUGH_DATA) {
+          // Try native BarcodeDetector first if supported
+          if (barcodeDetector) {
+            try {
+              const codes = await barcodeDetector.detect(scannerVideo);
+              if (codes && codes.length > 0 && isScanning) {
+                showAllowedState(codes[0].rawValue);
+                return;
+              }
+            } catch (_) {
+              // Fall through to jsQR
+            }
+          }
+
+          // Fallback to jsQR via offscreen canvas
+          if (typeof window.jsQR === 'function') {
+            const w = scannerVideo.videoWidth;
+            const h = scannerVideo.videoHeight;
+            if (w > 0 && h > 0) {
+              scannerCanvas.width = w;
+              scannerCanvas.height = h;
+              const ctx = scannerCanvas.getContext('2d', { willReadFrequently: true });
+              ctx.drawImage(scannerVideo, 0, 0, w, h);
+              const imageData = ctx.getImageData(0, 0, w, h);
+              const code = window.jsQR(imageData.data, imageData.width, imageData.height, {
+                inversionAttempts: 'dontInvert',
+              });
+              if (code && code.data && isScanning) {
+                showAllowedState(code.data);
+                return;
+              }
+            }
+          }
+        }
+
+        if (isScanning) {
+          scanRafId = requestAnimationFrame(scanLoop);
+        }
+      }
+
+      openScannerBtn.addEventListener('click', () => {
+        attendanceDialog.showModal();
+        startScanner();
+      });
+
+      closeAttendanceBtn.addEventListener('click', () => {
+        attendanceDialog.close();
+      });
+
+      attendanceDialog.addEventListener('close', () => {
+        stopCamera();
+        attendanceDialog.returnValue = '';
+      });
+
+      scanAgainBtn.addEventListener('click', () => {
+        startScanner();
+      });
+
+      // Tap viewfinder or fallback hint to simulate QR detection
+      viewfinderTapArea.addEventListener('click', () => {
+        if (!scannerBody.classList.contains('hidden')) {
+          showAllowedState('TN87E5027');
+        }
+      });
+
+      // Expose a clean helper for automated verification & manual testing
+      window.__simulateBusQrScan = (payload = 'TN87E5027') => {
+        if (!attendanceDialog.open) {
+          attendanceDialog.showModal();
+        }
+        showAllowedState(payload);
+      };
+
+      // =========================================================
+      // 4. Track My Bus & Logout Modals
+      // =========================================================
+      const trackDialog = document.getElementById('trackDialog');
+      const trackBusBtn = document.getElementById('trackBusBtn');
+      const closeTrackBtn = document.getElementById('closeTrackBtn');
+      const closeTrackConfirmBtn = document.getElementById('closeTrackConfirmBtn');
+
+      trackBusBtn.addEventListener('click', () => trackDialog.showModal());
+      closeTrackBtn.addEventListener('click', () => trackDialog.close());
+      closeTrackConfirmBtn.addEventListener('click', () => trackDialog.close());
+      trackDialog.addEventListener('close', () => {
+        trackDialog.returnValue = '';
+      });
+
+      const logoutDialog = document.getElementById('logoutDialog');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const closeLogoutBtn = document.getElementById('closeLogoutBtn');
+      const cancelLogoutBtn = document.getElementById('cancelLogoutBtn');
+      const confirmLogoutBtn = document.getElementById('confirmLogoutBtn');
+      const passViewContent = document.getElementById('passViewContent');
+      const signedOutView = document.getElementById('signedOutView');
+      const signBackInBtn = document.getElementById('signBackInBtn');
+
+      logoutBtn.addEventListener('click', () => logoutDialog.showModal());
+      closeLogoutBtn.addEventListener('click', () => logoutDialog.close());
+      cancelLogoutBtn.addEventListener('click', () => logoutDialog.close());
+      confirmLogoutBtn.addEventListener('click', () => {
+        logoutDialog.close();
+        passViewContent.classList.add('hidden');
+        signedOutView.classList.remove('hidden');
+      });
+      signBackInBtn.addEventListener('click', () => {
+        signedOutView.classList.add('hidden');
+        passViewContent.classList.remove('hidden');
+        updateClockSync();
+      });
+      logoutDialog.addEventListener('close', () => {
+        logoutDialog.returnValue = '';
+      });
+    })();
+  </script>
+</body>
+</html>
